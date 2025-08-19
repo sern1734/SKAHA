@@ -1,2 +1,1795 @@
-# SKAHA
-Belajar membina ayat yang mudah
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pembinaan Ayat SKAHA</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Warna latar belakang lembut */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 20px; /* Sudut bulat */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .skaha-section {
+            background-color: #e2e8f0; /* Warna latar belakang untuk bahagian SKAHA */
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .skaha-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        .skaha-section.active {
+            background-color: #bfdbfe; /* Warna latar belakang apabila aktif */
+            border: 2px solid #3b82f6; /* Sempadan apabila aktif */
+        }
+        .word-choice-button {
+            background-color: #60a5fa; /* Warna biru untuk butang pilihan perkataan */
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+        }
+        .word-choice-button:hover {
+            background-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        .word-choice-button:active {
+            transform: translateY(0);
+        }
+        .reset-button {
+            background-color: #ef4444; /* Warna merah untuk butang reset */
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .reset-button:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+        .reset-button:active {
+            transform: translateY(0);
+        }
+        .sentence-display {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.5rem; /* Saiz fon yang lebih besar */
+            font-weight: 700;
+            color: #1f2937; /* Warna teks gelap */
+            background-color: #f3f4f6;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            word-break: break-word; /* Memastikan perkataan pecah baris jika panjang */
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 640px) {
+            .skaha-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (min-width: 768px) {
+            .skaha-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .mode-buttons-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (min-width: 1024px) {
+            .skaha-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .mode-buttons-container {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+
+        /* Style for mode buttons */
+        .mode-button {
+            background-color: #cbd5e1; /* Light gray */
+            color: #475569; /* Darker gray text */
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+        }
+        .mode-button:hover {
+            background-color: #94a3b8; /* Medium gray on hover */
+            transform: translateY(-2px);
+        }
+        .mode-button.active {
+            background-color: #3b82f6; /* Blue when active */
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Exercise specific styles */
+        .exercise-section {
+            background-color: #e0f2fe; /* Light blue for exercise */
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        .exercise-question-display {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e40af; /* Darker blue */
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .exercise-options-button {
+            background-color: #93c5fd; /* Medium blue */
+            color: #1e40af;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .exercise-options-button:hover {
+            background-color: #60a5fa; /* Darker blue on hover */
+            color: white;
+        }
+        .exercise-options-button.selected {
+            background-color: #3b82f6;
+            color: white;
+            border: 2px solid #1e40af;
+        }
+        .exercise-feedback {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+            min-height: 30px;
+        }
+        .feedback-correct {
+            color: #10b981; /* Green */
+        }
+        .feedback-incorrect {
+            color: #ef4444; /* Red */
+        }
+        .check-answer-button {
+            background-color: #10b981; /* Green */
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .check-answer-button:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+        .check-answer-button:active {
+            transform: translateY(0);
+        }
+        .kata-hubung-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .kata-hubung-item {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .kata-hubung-item h3 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #4c51bf; /* Indigo */
+            margin-bottom: 10px;
+        }
+        .kata-hubung-item ul {
+            list-style: none;
+            padding: 0;
+        }
+        .kata-hubung-item li {
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+        .exercise4-image-grid { /* Renamed from exercise3-image-grid */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .exercise4-image-item { /* Renamed from exercise3-image-item */
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            background-color: #f0f4f8;
+        }
+        .exercise4-image-item img { /* Renamed from exercise3-image-item img */
+            width: 100%;
+            height: 100px; /* Fixed height for consistency */
+            object-fit: contain; /* Ensure image fits without cropping */
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: white; /* Background for images */
+        }
+        .exercise4-input-group { /* Renamed from exercise3-input-group */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .exercise4-input-group input { /* Renamed from exercise3-input-group input */
+            width: 100%;
+            max-width: 250px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .exercise4-answer-display { /* Renamed from exercise3-answer-display */
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #4a5568;
+            text-align: center;
+            min-height: 40px; /* Ensure space for feedback */
+        }
+        .exercise4-answer-display.correct { /* Renamed from exercise3-answer-display.correct */
+            color: #10b981;
+            font-weight: 600;
+        }
+        .exercise4-answer-display.incorrect { /* Renamed from exercise3-answer-display.incorrect */
+            color: #ef4444;
+            font-weight: 600;
+        }
+        .skaha-plus-ha-item {
+            background-color: #f0f9ff; /* Light blue background */
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px; /* Add margin to separate items */
+        }
+        .skaha-plus-ha-item p {
+            margin-bottom: 8px;
+            color: #2c5282; /* Darker blue text */
+            font-size: 1.1rem;
+        }
+        .skaha-plus-ha-item strong {
+            color: #3182ce; /* Even darker blue for emphasis */
+        }
+        .ska-plus-ha-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        /* Styles for Latihan 2 (SKA+HA) options */
+        .exercise2-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .exercise2-option-button {
+            background-color: #93c5fd; /* Medium blue */
+            color: #1e40af;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            text-align: center;
+        }
+        .exercise2-option-button:hover {
+            background-color: #60a5fa; /* Darker blue on hover */
+            color: white;
+        }
+        .exercise2-option-button.selected {
+            background-color: #3b82f6;
+            color: white;
+            border: 2px solid #1e40af;
+        }
+
+        /* Styles for Latihan 3 (SKA+HA Pilihan Berganda) - formerly Latihan 2 (Kata Kerja) */
+        .exercise3-skaha-question-display { /* New display for Latihan 3 */
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e40af;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .exercise3-options-group { /* Grouping for A and HA options */
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .exercise3-option-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .exercise3-option-button {
+            background-color: #93c5fd;
+            color: #1e40af;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            text-align: center;
+        }
+        .exercise3-option-button:hover {
+            background-color: #60a5fa;
+            color: white;
+        }
+        .exercise3-option-button.selected {
+            background-color: #3b82f6;
+            color: white;
+            border: 2px solid #1e40af;
+        }
+
+        /* Styles for Latihan 4 (Game) */
+        .game-sentence-display {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            background-color: #e0f2fe;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            word-break: break-word;
+            margin-bottom: 20px;
+        }
+        .game-category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .game-category-button {
+            background-color: #a78bfa; /* Purple */
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .game-category-button:hover {
+            background-color: #8b5cf6;
+        }
+        .game-word-choices {
+            background-color: #f3e8ff; /* Lighter purple */
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .game-word-choice-button {
+            background-color: #c4b5fd; /* Even lighter purple */
+            color: #5b21b6; /* Dark purple text */
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            margin: 5px;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .game-word-choice-button:hover {
+            background-color: #a78bfa;
+            color: white;
+        }
+        .game-feedback {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container mx-auto p-8 bg-white rounded-2xl shadow-xl max-w-4xl">
+        <h1 class="text-4xl font-bold text-center text-blue-700 mb-6">Dashboard Pembinaan Ayat</h1>
+        <p class="text-center text-gray-600 mb-8">
+            Pilih mod di bawah untuk memulakan latihan atau membina ayat anda!
+        </p>
+
+        <!-- Mode Selection Buttons -->
+        <div class="flex justify-center flex-wrap gap-4 mb-8 mode-buttons-container">
+            <button id="mode-ska" class="mode-button">Mod SKA</button>
+            <button id="mode-ha" class="mode-button">Mod HA</button>
+            <button id="mode-ska-plus-ha" class="mode-button">Mod SKA+HA</button>
+            <button id="mode-skaha" class="mode-button">Mod SKAHA</button>
+            <button id="mode-kata-hubung" class="mode-button">Kata Hubung</button>
+            <button id="mode-exercise1" class="mode-button">Latihan 1 (Pilihan)</button>
+            <button id="mode-exercise2-skaha" class="mode-button">Latihan 2</button>
+            <button id="mode-exercise3-skaha-multiple-choice" class="mode-button active">Latihan 3</button> <!-- New Latihan 3 button -->
+            <button id="mode-exercise4-game" class="mode-button">Latihan 4</button> <!-- Renamed button -->
+        </div>
+
+        <!-- Bahagian Pembinaan Ayat (SKA/SKAHA/HA) -->
+        <div id="sentenceBuilderSection" class="hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8 skaha-grid">
+                <div id="skaha-S" class="skaha-section p-6 bg-blue-100 rounded-xl shadow-md flex flex-col items-center justify-center transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg active:scale-100" data-category="S">
+                    <div class="text-5xl font-extrabold text-blue-600 mb-2">S</div>
+                    <div class="text-xl font-semibold text-blue-800">Subjek</div>
+                </div>
+                <div id="skaha-K" class="skaha-section p-6 bg-green-100 rounded-xl shadow-md flex flex-col items-center justify-center transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg active:scale-100" data-category="K">
+                    <div class="text-5xl font-extrabold text-green-600 mb-2">K</div>
+                    <div class="text-xl font-semibold text-green-800">Kata Kerja</div>
+                </div>
+                <div id="skaha-A1" class="skaha-section p-6 bg-yellow-100 rounded-xl shadow-md flex flex-col items-center justify-center transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg active:scale-100" data-category="A1">
+                    <div class="text-5xl font-extrabold text-yellow-600 mb-2">A</div>
+                    <div class="text-xl font-semibold text-yellow-800">Apa (Objek/Tindakan)</div>
+                </div>
+                <div id="skaha-H" class="skaha-section p-6 bg-purple-100 rounded-xl shadow-md flex flex-col items-center justify-center transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg active:scale-100 hidden" data-category="H">
+                    <div class="text-5xl font-extrabold text-purple-600 mb-2">H</div>
+                    <div class="text-xl font-semibold text-purple-800">Kata Hubung</div>
+                </div>
+                <div id="skaha-A2" class="skaha-section p-6 bg-red-100 rounded-xl shadow-md flex flex-col items-center justify-center transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg active:scale-100 hidden" data-category="A2">
+                    <div class="text-5xl font-extrabold text-red-600 mb-2">A</div>
+                    <div class="text-xl font-semibold text-red-800">Apa (Lokasi/Keterangan)</div>
+                </div>
+            </div>
+
+            <!-- Pilihan Perkataan -->
+            <div id="wordChoices" class="word-choices-container bg-gray-50 p-6 rounded-xl shadow-inner hidden">
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Pilih Perkataan untuk <span id="currentCategory" class="text-blue-600"></span>:</h3>
+                <div id="wordButtons" class="flex flex-wrap justify-center gap-4">
+                    <!-- Butang perkataan akan dimuatkan di sini oleh JavaScript -->
+                </div>
+            </div>
+
+            <!-- Paparan Ayat -->
+            <div id="sentenceDisplay" class="sentence-display mt-8 p-6 bg-blue-50 rounded-lg shadow-inner text-blue-800 text-3xl font-extrabold">
+                Ayat anda akan muncul di sini...
+            </div>
+
+            <!-- Butang Reset -->
+            <div class="flex justify-center mt-8">
+                <button id="resetButton" class="reset-button px-8 py-4 bg-red-600 text-white rounded-full shadow-lg hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Reset Ayat
+                </button>
+            </div>
+        </div>
+
+        <!-- Bahagian Latihan 1 (Pilihan Jawapan) -->
+        <div id="exercise1Section" class="exercise-section hidden">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Latihan 1: Bina Ayat SKA (Pilihan)</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Lengkapkan ayat dengan memilih perkataan 'Apa' yang sesuai.
+            </p>
+
+            <div class="text-xl font-semibold text-gray-700 mb-4 text-center">
+                Soalan <span id="questionNumber">1</span> dari <span id="totalQuestions">10</span>
+            </div>
+
+            <div id="exerciseQuestionDisplay" class="exercise-question-display mb-6">
+                <!-- Soalan akan dipaparkan di sini -->
+            </div>
+
+            <div id="exerciseOptions" class="flex flex-wrap justify-center gap-4 mb-6">
+                <!-- Pilihan jawapan akan dimuatkan di sini -->
+            </div>
+
+            <div id="exerciseFeedback" class="exercise-feedback mb-6">
+                <!-- Maklum balas jawapan akan dipaparkan di sini -->
+            </div>
+
+            <div class="flex justify-between mt-8">
+                <button id="prevQuestionButton" class="mode-button px-6 py-3 bg-gray-300 text-gray-700 rounded-lg shadow-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Sebelumnya
+                </button>
+                <button id="nextQuestionButton" class="mode-button px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Seterusnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Bahagian Latihan 2 (SKA+HA) -->
+        <div id="exercise2SkaHaSection" class="exercise-section hidden">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Latihan 2: Bina Ayat SKA + HA</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Lengkapkan ayat SKA dengan memilih bahagian HA yang sesuai.
+            </p>
+
+            <div class="text-xl font-semibold text-gray-700 mb-4 text-center">
+                Soalan <span id="skaHaQuestionNumber">1</span> dari <span id="skaHaTotalQuestions">20</span>
+            </div>
+
+            <div id="exercise2SkaHaQuestionDisplay" class="exercise-question-display mb-6">
+                <!-- Soalan SKA akan dipaparkan di sini -->
+            </div>
+
+            <div id="exercise2SkaHaOptions" class="exercise2-options-grid mb-6">
+                <!-- Pilihan HA akan dimuatkan di sini -->
+            </div>
+
+            <div id="exercise2SkaHaFeedback" class="exercise-feedback mb-6">
+                <!-- Maklum balas jawapan akan dipaparkan di sini -->
+            </div>
+
+            <div class="flex justify-between mt-8">
+                <button id="prevExercise2SkaHaButton" class="mode-button px-6 py-3 bg-gray-300 text-gray-700 rounded-lg shadow-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Sebelumnya
+                </button>
+                <button id="nextExercise2SkaHaButton" class="mode-button px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Seterusnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Bahagian Latihan 3 (SKA+HA Pilihan Berganda) -->
+        <div id="exercise3SkaHaMultipleChoiceSection" class="exercise-section active">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Latihan 3: Bina Ayat SK + A + HA</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Lengkapkan ayat SKA dengan memilih bahagian 'A' dan 'HA' yang sesuai.
+            </p>
+
+            <div class="text-xl font-semibold text-gray-700 mb-4 text-center">
+                Soalan <span id="exercise3SkaHaQuestionNumber">1</span> dari <span id="exercise3SkaHaTotalQuestions">20</span>
+            </div>
+
+            <div id="exercise3SkaHaQuestionDisplay" class="exercise3-skaha-question-display mb-6">
+                <!-- Soalan SKA akan dipaparkan di sini -->
+            </div>
+
+            <div class="exercise3-options-group">
+                <div id="exercise3AOptions" class="exercise3-option-row">
+                    <span class="font-semibold text-gray-700 mr-2">Pilih A:</span>
+                    <!-- Pilihan A akan dimuatkan di sini -->
+                </div>
+                <div id="exercise3HaOptions" class="exercise3-option-row">
+                    <span class="font-semibold text-gray-700 mr-2">Pilih HA:</span>
+                    <!-- Pilihan HA akan dimuatkan di sini -->
+                </div>
+            </div>
+
+            <div id="exercise3SkaHaFeedback" class="exercise-feedback mb-6">
+                <!-- Maklum balas jawapan akan dipaparkan di sini -->
+            </div>
+
+            <div class="flex justify-between mt-8">
+                <button id="prevExercise3SkaHaButton" class="mode-button px-6 py-3 bg-gray-300 text-gray-700 rounded-lg shadow-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Sebelumnya
+                </button>
+                <button id="nextExercise3SkaHaButton" class="mode-button px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Soalan Seterusnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Bahagian Kata Hubung -->
+        <div id="kataHubungSection" class="exercise-section hidden">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Senarai Kata Hubung</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Pelajari pelbagai kata hubung dan contoh penggunaannya dalam ayat.
+            </p>
+            <div id="kataHubungList" class="kata-hubung-list">
+                <!-- Kata hubung dan contoh ayat akan dimuatkan di sini oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Bahagian Latihan 4 (Permainan SKAHA) - Formerly Latihan 3 (Gambar) -->
+        <div id="exercise4GameSection" class="exercise-section hidden">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Latihan 4: Permainan Bina Ayat SKAHA!</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Pilih perkataan untuk membina ayat SKAHA anda sendiri. Cuba bina ayat yang bermakna!
+            </p>
+
+            <div id="gameSentenceDisplay" class="game-sentence-display">
+                Bina ayat anda di sini...
+            </div>
+
+            <div class="game-category-buttons">
+                <button class="game-category-button" data-game-category="S">Subjek</button>
+                <button class="game-category-button" data-game-category="K">Kata Kerja</button>
+                <button class="game-category-button" data-game-category="A1">Apa (Objek)</button>
+                <button class="game-category-button" data-game-category="H">Kata Hubung</button>
+                <button class="game-category-button" data-game-category="A2">Apa (Keterangan)</button>
+            </div>
+
+            <div id="gameWordChoices" class="game-word-choices hidden">
+                <h3 class="text-xl font-semibold text-purple-800 mb-3">Pilih untuk <span id="gameCurrentCategory"></span>:</h3>
+                <div id="gameWordButtons" class="flex flex-wrap justify-center gap-3">
+                    <!-- Word choice buttons will be loaded here -->
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-8 gap-4">
+                <button id="gameResetButton" class="reset-button px-8 py-4 rounded-full shadow-lg">
+                    Reset Ayat
+                </button>
+                <button id="gameCheckButton" class="check-answer-button px-8 py-4 rounded-full shadow-lg">
+                    Semak Ayat
+                </button>
+            </div>
+            <div id="gameFeedback" class="game-feedback"></div>
+        </div>
+
+        <!-- Bahagian Mod SKA+HA -->
+        <div id="skaPlusHaSection" class="exercise-section hidden">
+            <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">Mod SKA + HA: Contoh Ayat</h2>
+            <p class="text-center text-gray-600 mb-8">
+                Lihat bagaimana ayat SKA boleh diperkembangkan menjadi ayat SKAHA.
+            </p>
+            <div id="skaPlusHaList">
+                <!-- Ayat contoh akan dimuatkan di sini oleh JavaScript -->
+                <div class="skaha-plus-ha-item">
+                    <p id="skaExample"></p>
+                    <p id="skahaExample"></p>
+                </div>
+            </div>
+            <div class="ska-plus-ha-navigation">
+                <button id="prevSkaPlusHaButton" class="mode-button px-6 py-3 bg-gray-300 text-gray-700 rounded-lg shadow-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Ayat Sebelumnya
+                </button>
+                <span id="skaPlusHaQuestionNumber" class="text-lg font-semibold text-gray-700 flex items-center">
+                    1 dari 15
+                </span>
+                <button id="nextSkaPlusHaButton" class="mode-button px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                    Ayat Seterusnya
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Perkataan SKAHA ---
+        const skahaWords = {
+            S: ["Ali", "Siti", "Kucing", "Guru", "Murid-murid", "Saya", "Dia", "Kami", "Ahmad", "Burung"],
+            K: ["bermain", "membaca", "makan", "menulis", "berlari", "melukis", "minum", "tidur", "menyanyi", "memasak"],
+            A1: ["bola", "buku", "nasi", "surat", "gambar", "air", "lagu", "makanan", "basikal", "komputer", "pantas"],
+            H: ["di", "ke", "dari", "dengan", "dan", "atau", "untuk", "sambil", "lalu", "kerana"],
+            A2: ["padang", "sekolah", "rumah", "pensel", "kawan", "gembira", "perpustakaan", "dapur", "hutan", "cepat"]
+        };
+
+        // --- Data Latihan 1 (Pilihan Jawapan) ---
+        const exerciseQuestions = [
+            { subject: "Ali", verb: "bermain", options: ["bola", "buku", "nasi"], correctAnswerIndex: 0 },
+            { subject: "Siti", verb: "membaca", options: ["lagu", "buku", "air"], correctAnswerIndex: 1 },
+            { subject: "Kucing", verb: "makan", options: ["pensel", "makanan", "surat"], correctAnswerIndex: 1 },
+            { subject: "Guru", verb: "menulis", options: ["gambar", "basikal", "surat"], correctAnswerIndex: 2 },
+            { subject: "Murid-murid", verb: "berlari", options: ["komputer", "cepat", "tidur"], correctAnswerIndex: 1 },
+            { subject: "Saya", verb: "melukis", correctAnswer: "gambar", options: ["gambar", "minum", "bola"], correctAnswerIndex: 0 },
+            { subject: "Dia", verb: "minum", options: ["nasi", "air", "buku"], correctAnswerIndex: 1 },
+            { subject: "Kami", verb: "tidur", options: ["sekolah", "rumah", "lagu"], correctAnswerIndex: 1 },
+            { subject: "Ahmad", verb: "menyanyi", options: ["makanan", "lagu", "bola"], correctAnswerIndex: 1 },
+            { subject: "Burung", verb: "makan", options: ["cacing", "batu", "buku"], correctAnswerIndex: 0 }
+        ];
+
+        // --- Data Latihan 2 (SKA+HA) ---
+        const exercise2SkaHaQuestions = [
+            { skaSentence: "Ali makan nasi", options: ["di dapur", "dengan cepat", "kerana lapar"], correctAnswerIndex: 0, fullSkaha: "Ali makan nasi di dapur." },
+            { skaSentence: "Siti membaca buku", options: ["di taman", "dengan kuat", "untuk peperiksaan"], correctAnswerIndex: 0, fullSkaha: "Siti membaca buku di taman." },
+            { skaSentence: "Kucing tidur", options: ["di atas sofa", "sambil mengiau", "dengan nyenyak"], correctAnswerIndex: 0, fullSkaha: "Kucing tidur di atas sofa." },
+            { skaSentence: "Guru mengajar matematik", options: ["di dalam kelas", "dengan sabar", "selepas rehat"], correctAnswerIndex: 0, fullSkaha: "Guru mengajar matematik di dalam kelas." },
+            { skaSentence: "Murid-murid bermain bola", options: ["di padang", "dengan gembira", "sehingga petang"], correctAnswerIndex: 0, fullSkaha: "Murid-murid bermain bola di padang." },
+            { skaSentence: "Saya melukis gambar", options: ["dengan pensel warna", "di atas kertas", "untuk pertandingan"], correctAnswerIndex: 0, fullSkaha: "Saya melukis gambar dengan pensel warna." },
+            { skaSentence: "Dia minum air", options: ["di meja makan", "kerana dahaga", "dengan perlahan"], correctAnswerIndex: 0, fullSkaha: "Dia minum air di meja makan." },
+            { skaSentence: "Kami menyanyi lagu", options: ["dengan gembira", "di majlis itu", "sepanjang malam"], correctAnswerIndex: 0, fullSkaha: "Kami menyanyi lagu dengan gembira." },
+            { skaSentence: "Ahmad memandu kereta", options: ["ke pejabat", "dengan laju", "pada waktu pagi"], correctAnswerIndex: 0, fullSkaha: "Ahmad memandu kereta ke pejabat." },
+            { skaSentence: "Burung terbang", options: ["di udara", "dengan pantas", "mencari makanan"], correctAnswerIndex: 0, fullSkaha: "Burung terbang di udara." },
+            { skaSentence: "Adik menangis", options: ["kerana lapar", "dengan kuat", "di dalam bilik"], correctAnswerIndex: 0, fullSkaha: "Adik menangis kerana lapar." },
+            { skaSentence: "Ibu memasak sup", options: ["di dapur", "untuk makan malam", "dengan berhati-hati"], correctAnswerIndex: 0, fullSkaha: "Ibu memasak sup di dapur." },
+            { skaSentence: "Bapa membaca surat khabar", options: ["di ruang tamu", "sambil minum kopi", "setiap pagi"], correctAnswerIndex: 0, fullSkaha: "Bapa membaca surat khabar di ruang tamu." },
+            { skaSentence: "Murid-murid berlari", options: ["di taman permainan", "dengan riang", "selepas sekolah"], correctAnswerIndex: 0, fullSkaha: "Murid-murid berlari di taman permainan." },
+            { skaSentence: "Murid-murid belajar", options: ["di sekolah", "dengan tekun", "untuk masa depan"], correctAnswerIndex: 0, fullSkaha: "Murid-murid belajar di sekolah." },
+            { skaSentence: "Ayah membaiki basikal", options: ["di garaj", "dengan alatan", "pada hujung minggu"], correctAnswerIndex: 0, fullSkaha: "Ayah membaiki basikal di garaj." },
+            { skaSentence: "Kakak menyiram bunga", options: ["di halaman rumah", "dengan penyiram", "setiap petang"], correctAnswerIndex: 0, fullSkaha: "Kakak menyiram bunga di halaman rumah." },
+            { skaSentence: "Datuk bercerita", options: ["di ruang tamu", "tentang pengalamannya", "kepada cucu-cucu"], correctAnswerIndex: 0, fullSkaha: "Datuk bercerita di ruang tamu." },
+            { skaSentence: "Nenek menjahit baju", options: ["di anjung rumah", "dengan mesin jahit", "untuk cucunya"], correctAnswerIndex: 0, fullSkaha: "Nenek menjahit baju di anjung rumah." },
+            { skaSentence: "Abang menonton televisyen", options: ["di ruang keluarga", "sambil makan snek", "pada waktu malam"], correctAnswerIndex: 0, fullSkaha: "Abang menonton televisyen di ruang keluarga." }
+        ];
+
+        // --- Data Latihan 3 (SKA+HA Pilihan Berganda) ---
+        const exercise3SkaHaMultipleChoiceQuestions = [
+            {
+                skaSentence: "Murid-murid makan",
+                aOptions: ["nasi", "buku", "bola"],
+                haOptions: ["di kantin", "dengan cepat", "kerana lapar"],
+                correctAIndex: 0, // "nasi"
+                correctHaIndex: 0, // "di kantin"
+                fullSkaha: "Murid-murid makan nasi di kantin."
+            },
+            {
+                skaSentence: "Guru membaca",
+                aOptions: ["surat khabar", "majalah", "novel"],
+                haOptions: ["di bilik guru", "dengan cermat", "selepas kelas"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Guru membaca surat khabar di bilik guru."
+            },
+            {
+                skaSentence: "Kucing mengejar",
+                aOptions: ["tikus", "burung", "ikan"],
+                haOptions: ["di belakang rumah", "dengan pantas", "sepanjang pagi"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Kucing mengejar tikus di belakang rumah."
+            },
+            {
+                skaSentence: "Adik melukis",
+                aOptions: ["gambar", "pemandangan", "kartun"],
+                haOptions: ["dengan pensel warna", "di atas kertas", "untuk pertandingan"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Adik melukis gambar dengan pensel warna."
+            },
+            {
+                skaSentence: "Bapa memandu",
+                aOptions: ["kereta", "basikal", "lori"],
+                haOptions: ["ke tempat kerja", "dengan berhati-hati", "pada waktu pagi"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Bapa memandu kereta ke tempat kerja."
+            },
+            {
+                skaSentence: "Saya minum",
+                aOptions: ["kopi", "teh", "jus"],
+                haOptions: ["di kedai kopi", "kerana dahaga", "setiap pagi"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Saya minum kopi di kedai kopi."
+            },
+            {
+                skaSentence: "Mereka bermain",
+                aOptions: ["badminton", "bola sepak", "catur"],
+                haOptions: ["di gelanggang", "dengan bersungguh-sungguh", "pada hujung minggu"],
+                correctAIndex: 1,
+                correctHaIndex: 0,
+                fullSkaha: "Mereka bermain bola sepak di gelanggang."
+            },
+            {
+                skaSentence: "Doktor memeriksa",
+                aOptions: ["pesakit", "ubat", "rekod"],
+                haOptions: ["di klinik", "dengan teliti", "setiap hari"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Doktor memeriksa pesakit di klinik."
+            },
+            {
+                skaSentence: "Tukang kebun menyiram",
+                aOptions: ["pokok", "bunga", "rumput"],
+                haOptions: ["di taman", "setiap petang", "dengan penyiram"],
+                correctAIndex: 1,
+                correctHaIndex: 0,
+                fullSkaha: "Tukang kebun menyiram bunga di taman."
+            },
+            {
+                skaSentence: "Nelayan menangkap",
+                aOptions: ["ketam", "udang", "ikan"],
+                haOptions: ["di laut", "dengan jaring", "sepanjang malam"],
+                correctAIndex: 2,
+                correctHaIndex: 0,
+                fullSkaha: "Nelayan menangkap ikan di laut."
+            },
+            {
+                skaSentence: "Puan Salmah menjahit",
+                aOptions: ["baju", "langsir", "seluar"],
+                haOptions: ["di rumah", "dengan mesin jahit", "untuk anaknya"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Puan Salmah menjahit baju di rumah."
+            },
+            {
+                skaSentence: "Abang mencuci",
+                aOptions: ["kereta", "basikal", "motor"],
+                haOptions: ["di halaman", "dengan sabun", "pada hari Ahad"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Abang mencuci kereta di halaman."
+            },
+            {
+                skaSentence: "Chef memasak",
+                aOptions: ["sup", "nasi goreng", "kek"],
+                haOptions: ["di restoran", "dengan penuh kasih sayang", "untuk pelanggan"],
+                correctAIndex: 1,
+                correctHaIndex: 0,
+                fullSkaha: "Chef memasak nasi goreng di restoran."
+            },
+            {
+                skaSentence: "Pelancong mengambil",
+                aOptions: ["gambar", "video", "cenderamata"],
+                haOptions: ["di tepi pantai", "dengan kamera", "sebagai kenangan"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Pelancong mengambil gambar di tepi pantai."
+            },
+            {
+                skaSentence: "Pekerja membina",
+                aOptions: ["rumah", "bangunan", "jambatan"],
+                haOptions: ["di tapak pembinaan", "dengan gigih", "sejak pagi"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Pekerja membina rumah di tapak pembinaan."
+            },
+            {
+                skaSentence: "Puan Aisyah membakar",
+                aOptions: ["roti", "biskut", "kek"],
+                haOptions: ["di dapur", "dengan oven", "untuk majlis"],
+                correctAIndex: 2,
+                correctHaIndex: 0,
+                fullSkaha: "Puan Aisyah membakar kek di dapur."
+            },
+            {
+                skaSentence: "Ahli sukan berlatih",
+                aOptions: ["keras", "awal", "di stadium"],
+                haOptions: ["setiap hari", "untuk pertandingan", "dengan jurulatih"],
+                correctAIndex: 2, // A1 is a location in this case, meaning "di stadium"
+                correctHaIndex: 0, // "setiap hari"
+                fullSkaha: "Ahli sukan berlatih di stadium setiap hari."
+            },
+            {
+                skaSentence: "Polis menahan",
+                aOptions: ["pencuri", "penjenayah", "suspek"],
+                haOptions: ["di tepi jalan", "dengan pantas", "selepas kejadian"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Polis menahan pencuri di tepi jalan."
+            },
+            {
+                skaSentence: "Penulis menulis",
+                aOptions: ["cerpen", "novel", "artikel"],
+                haOptions: ["di kafe", "dengan ilham", "sepanjang malam"],
+                correctAIndex: 1,
+                correctHaIndex: 0,
+                fullSkaha: "Penulis menulis novel di kafe."
+            },
+            {
+                skaSentence: "Penyanyi menyanyi",
+                aOptions: ["lagu", "merdu", "kuat"],
+                haOptions: ["di atas pentas", "dengan penuh perasaan", "untuk penonton"],
+                correctAIndex: 0,
+                correctHaIndex: 0,
+                fullSkaha: "Penyanyi menyanyi lagu di atas pentas."
+            }
+        ];
+
+
+        // --- Data Mod SKA+HA ---
+        const skaPlusHaExamples = [
+            { ska: "Ali makan nasi.", skaha: "Ali makan nasi di dapur." },
+            { ska: "Siti membaca buku.", skaha: "Siti membaca buku di perpustakaan." },
+            { ska: "Kucing tidur.", skaha: "Kucing tidur di atas sofa." },
+            { ska: "Guru mengajar matematik.", skaha: "Guru mengajar matematik di dalam kelas." },
+            { ska: "Murid-murid bermain bola.", skaha: "Murid-murid bermain bola di padang." },
+            { ska: "Saya melukis gambar.", skaha: "Saya melukis gambar dengan pensel warna." },
+            { ska: "Dia minum air.", skaha: "Dia minum air di meja makan." },
+            { ska: "Kami menyanyi lagu.", skaha: "Kami menyanyi lagu dengan gembira." },
+            { ska: "Ahmad memandu kereta.", skaha: "Ahmad memandu kereta ke pejabat." },
+            { ska: "Burung terbang.", skaha: "Burung terbang di udara." },
+            { ska: "Adik menangis.", skaha: "Adik menangis kerana lapar." },
+            { ska: "Ibu memasak sup.", skaha: "Ibu memasak sup di dapur." },
+            { ska: "Bapa membaca surat khabar.", skaha: "Bapa membaca surat khabar di ruang tamu." },
+            { ska: "Murid-murid berlari.", skaha: "Murid-murid berlari di taman permainan." },
+            { ska: "Murid-murid belajar.", skaha: "Murid-murid belajar di sekolah." }
+        ];
+
+
+        // --- Pemboleh Ubah Global ---
+        const currentSentence = { S: "", K: "", A1: "", H: "", A2: "" };
+        let activeCategory = null;
+        let currentMode = 'exercise3-skaha-multiple-choice'; // Mod awal: Latihan 3 (SKA+HA Pilihan Berganda)
+
+        let currentQuestionIndex = 0; // Untuk Latihan 1 (Pilihan)
+        let userAnswers = new Array(exerciseQuestions.length).fill(null);
+
+        let currentExercise2SkaHaIndex = 0; // Untuk Latihan 2 (SKA+HA)
+        let userExercise2SkaHaAnswers = new Array(exercise2SkaHaQuestions.length).fill(null);
+
+        let currentExercise3SkaHaMultipleChoiceIndex = 0; // Untuk Latihan 3 (SKA+HA Pilihan Berganda)
+        let userExercise3SkaHaMultipleChoiceAnswers = new Array(exercise3SkaHaMultipleChoiceQuestions.length).fill(null);
+
+        let currentExercise4GameSentence = { S: "", K: "", A1: "", H: "", A2: "" }; // For Latihan 4 (Game)
+        let gameActiveCategory = null; // For Latihan 4 (Game)
+
+        let currentSkaPlusHaIndex = 0; // Untuk Mod SKA+HA
+
+
+        // --- Elemen DOM ---
+        const sentenceBuilderSection = document.getElementById('sentenceBuilderSection');
+        const exercise1Section = document.getElementById('exercise1Section');
+        const exercise2SkaHaSection = document.getElementById('exercise2SkaHaSection');
+        const exercise3SkaHaMultipleChoiceSection = document.getElementById('exercise3SkaHaMultipleChoiceSection'); // New Latihan 3 section
+        const kataHubungSection = document.getElementById('kataHubungSection');
+        const exercise4GameSection = document.getElementById('exercise4GameSection'); // Renamed section
+        const skaPlusHaSection = document.getElementById('skaPlusHaSection');
+
+        const sentenceDisplay = document.getElementById('sentenceDisplay');
+        const skahaSections = document.querySelectorAll('.skaha-section');
+        const wordChoicesContainer = document.getElementById('wordChoices');
+        const currentCategorySpan = document.getElementById('currentCategory');
+        const wordButtonsContainer = document.getElementById('wordButtons');
+        const resetButton = document.getElementById('resetButton');
+
+        const modeSkaButton = document.getElementById('mode-ska');
+        const modeHaButton = document.getElementById('mode-ha');
+        const modeSkaPlusHaButton = document.getElementById('mode-ska-plus-ha');
+        const modeSkahaButton = document.getElementById('mode-skaha');
+        const modeKataHubungButton = document.getElementById('mode-kata-hubung');
+        const modeExercise1Button = document.getElementById('mode-exercise1');
+        const modeExercise2SkaHaButton = document.getElementById('mode-exercise2-skaha');
+        const modeExercise3SkaHaMultipleChoiceButton = document.getElementById('mode-exercise3-skaha-multiple-choice'); // New Latihan 3 button
+        const modeExercise4GameButton = document.getElementById('mode-exercise4-game'); // Renamed button
+
+        // Elemen untuk Latihan 1 (Pilihan)
+        const questionNumberSpan = document.getElementById('questionNumber');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const exerciseQuestionDisplay = document.getElementById('exerciseQuestionDisplay');
+        const exerciseOptionsContainer = document.getElementById('exerciseOptions');
+        const exerciseFeedback = document.getElementById('exerciseFeedback');
+        const prevQuestionButton = document.getElementById('prevQuestionButton');
+        const nextQuestionButton = document.getElementById('nextQuestionButton');
+
+        // Elemen untuk Latihan 2 (SKA+HA)
+        const skaHaQuestionNumberSpan = document.getElementById('skaHaQuestionNumber');
+        const skaHaTotalQuestionsSpan = document.getElementById('skaHaTotalQuestions');
+        const exercise2SkaHaQuestionDisplay = document.getElementById('exercise2SkaHaQuestionDisplay');
+        const exercise2SkaHaOptions = document.getElementById('exercise2SkaHaOptions');
+        const exercise2SkaHaFeedback = document.getElementById('exercise2SkaHaFeedback');
+        const prevExercise2SkaHaButton = document.getElementById('prevExercise2SkaHaButton');
+        const nextExercise2SkaHaButton = document.getElementById('nextExercise2SkaHaButton');
+
+        // Elemen untuk Latihan 3 (SKA+HA Pilihan Berganda)
+        const exercise3SkaHaQuestionNumberSpan = document.getElementById('exercise3SkaHaQuestionNumber');
+        const exercise3SkaHaTotalQuestionsSpan = document.getElementById('exercise3SkaHaTotalQuestions');
+        const exercise3SkaHaQuestionDisplay = document.getElementById('exercise3SkaHaQuestionDisplay');
+        const exercise3AOptions = document.getElementById('exercise3AOptions');
+        const exercise3HaOptions = document.getElementById('exercise3HaOptions');
+        const exercise3SkaHaFeedback = document.getElementById('exercise3SkaHaFeedback');
+        const prevExercise3SkaHaButton = document.getElementById('prevExercise3SkaHaButton');
+        const nextExercise3SkaHaButton = document.getElementById('nextExercise3SkaHaButton');
+
+        // Elemen untuk Kata Hubung
+        const kataHubungListContainer = document.getElementById('kataHubungList');
+
+        // Elemen untuk Latihan 4 (Permainan SKAHA) - Formerly Latihan 3 (Gambar)
+        const gameSentenceDisplay = document.getElementById('gameSentenceDisplay');
+        const gameCategoryButtons = document.querySelectorAll('.game-category-button');
+        const gameWordChoicesContainer = document.getElementById('gameWordChoices');
+        const gameCurrentCategorySpan = document.getElementById('gameCurrentCategory');
+        const gameWordButtonsContainer = document.getElementById('gameWordButtons');
+        const gameResetButton = document.getElementById('gameResetButton');
+        const gameCheckButton = document.getElementById('gameCheckButton');
+        const gameFeedback = document.getElementById('gameFeedback');
+
+
+        // Elemen untuk Mod SKA+HA
+        const skaPlusHaListContainer = document.getElementById('skaPlusHaList');
+        const skaExampleDisplay = document.getElementById('skaExample');
+        const skahaExampleDisplay = document.getElementById('skahaExample');
+        const prevSkaPlusHaButton = document.getElementById('prevSkaPlusHaButton');
+        const nextSkaPlusHaButton = document.getElementById('nextSkaPlusHaButton');
+        const skaPlusHaQuestionNumberSpan = document.getElementById('skaPlusHaQuestionNumber');
+
+
+        // --- Fungsi Utama ---
+
+        function updateSentenceDisplay() {
+            let sentenceParts = [];
+            if (currentMode === 'SKA') {
+                sentenceParts = [
+                    currentSentence.S,
+                    currentSentence.K,
+                    currentSentence.A1
+                ].filter(part => part !== "");
+            } else if (currentMode === 'HA') {
+                sentenceParts = [
+                    currentSentence.H,
+                    currentSentence.A2
+                ].filter(part => part !== "");
+            }
+            else { // SKAHA mode
+                sentenceParts = [
+                    currentSentence.S,
+                    currentSentence.K,
+                    currentSentence.A1,
+                    currentSentence.H,
+                    currentSentence.A2
+                ].filter(part => part !== "");
+            }
+
+            if (sentenceParts.length === 0) {
+                sentenceDisplay.textContent = "Ayat anda akan muncul di sini...";
+                sentenceDisplay.classList.add('text-blue-800');
+            } else {
+                sentenceDisplay.textContent = sentenceParts.join(" ") + ".";
+                sentenceDisplay.classList.remove('text-blue-800');
+                sentenceDisplay.classList.add('text-gray-900');
+            }
+        }
+
+        function showWordChoices(category) {
+            if (currentMode === 'SKA' && (category === 'H' || category === 'A2')) {
+                return;
+            }
+            if (currentMode === 'HA' && (category === 'S' || category === 'K' || category === 'A1')) {
+                return;
+            }
+
+            activeCategory = category;
+            currentCategorySpan.textContent = getCategoryMalayName(category);
+            wordButtonsContainer.innerHTML = '';
+
+            skahaSections.forEach(section => {
+                if (section.dataset.category === category) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+
+            skahaWords[category].forEach(word => {
+                const button = document.createElement('button');
+                button.textContent = word;
+                button.classList.add('word-choice-button', 'px-4', 'py-2', 'rounded-lg', 'shadow-md', 'hover:bg-blue-600', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-300');
+                button.addEventListener('click', () => {
+                    currentSentence[category] = word;
+                    updateSentenceDisplay();
+                    wordChoicesContainer.classList.add('hidden');
+                    skahaSections.forEach(section => section.classList.remove('active'));
+                });
+                wordButtonsContainer.appendChild(button);
+            });
+
+            wordChoicesContainer.classList.remove('hidden');
+        }
+
+        function getCategoryMalayName(categoryCode) {
+            switch (categoryCode) {
+                case 'S': return 'Subjek';
+                case 'K': return 'Kata Kerja';
+                case 'A1': return 'Apa (Objek/Tindakan)';
+                case 'H': return 'Kata Hubung';
+                case 'A2': return 'Apa (Lokasi/Keterangan)';
+                default: return '';
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+
+            modeSkaButton.classList.remove('active');
+            modeHaButton.classList.remove('active');
+            modeSkaPlusHaButton.classList.remove('active');
+            modeSkahaButton.classList.remove('active');
+            modeKataHubungButton.classList.remove('active');
+            modeExercise1Button.classList.remove('active');
+            modeExercise2SkaHaButton.classList.remove('active');
+            modeExercise3SkaHaMultipleChoiceButton.classList.remove('active'); // New Latihan 3
+            modeExercise4GameButton.classList.remove('active'); // Renamed
+
+            sentenceBuilderSection.classList.add('hidden');
+            exercise1Section.classList.add('hidden');
+            exercise2SkaHaSection.classList.add('hidden');
+            exercise3SkaHaMultipleChoiceSection.classList.add('hidden'); // New Latihan 3
+            kataHubungSection.classList.add('hidden');
+            exercise4GameSection.classList.add('hidden'); // Renamed
+            skaPlusHaSection.classList.add('hidden');
+            wordChoicesContainer.classList.add('hidden');
+            skahaSections.forEach(section => section.classList.remove('active'));
+
+            if (mode === 'SKA' || mode === 'HA' || mode === 'SKAHA') {
+                sentenceBuilderSection.classList.remove('hidden');
+                currentSentence.S = "";
+                currentSentence.K = "";
+                currentSentence.A1 = "";
+                currentSentence.H = "";
+                currentSentence.A2 = "";
+                updateSentenceDisplay();
+
+                if (mode === 'SKA') {
+                    modeSkaButton.classList.add('active');
+                    skahaSections.forEach(section => {
+                        const category = section.dataset.category;
+                        if (category === 'H' || category === 'A2') {
+                            section.classList.add('hidden');
+                        } else {
+                            section.classList.remove('hidden');
+                        }
+                    });
+                } else if (mode === 'HA') {
+                    modeHaButton.classList.add('active');
+                    skahaSections.forEach(section => {
+                        const category = section.dataset.category;
+                        if (category === 'S' || category === 'K' || category === 'A1') {
+                            section.classList.add('hidden');
+                        } else {
+                            section.classList.remove('hidden');
+                        }
+                    });
+                }
+                else { // SKAHA mode
+                    modeSkahaButton.classList.add('active');
+                    skahaSections.forEach(section => section.classList.remove('hidden'));
+                }
+
+            } else if (mode === 'ska-plus-ha') {
+                modeSkaPlusHaButton.classList.add('active');
+                skaPlusHaSection.classList.remove('hidden');
+                currentSkaPlusHaIndex = 0;
+                loadSkaPlusHaExamples();
+            }
+            else if (mode === 'kata-hubung') {
+                modeKataHubungButton.classList.add('active');
+                kataHubungSection.classList.remove('hidden');
+                loadKataHubungList();
+            }
+            else if (mode === 'exercise1') {
+                modeExercise1Button.classList.add('active');
+                exercise1Section.classList.remove('hidden');
+                resetExercise();
+                loadQuestion(currentQuestionIndex);
+            } else if (mode === 'exercise2-skaha') {
+                modeExercise2SkaHaButton.classList.add('active');
+                exercise2SkaHaSection.classList.remove('hidden');
+                resetExercise2SkaHa();
+                loadExercise2SkaHaQuestion(currentExercise2SkaHaIndex);
+            } else if (mode === 'exercise3-skaha-multiple-choice') { // New Latihan 3 (SKA+HA Pilihan Berganda)
+                modeExercise3SkaHaMultipleChoiceButton.classList.add('active');
+                exercise3SkaHaMultipleChoiceSection.classList.remove('hidden');
+                resetExercise3SkaHaMultipleChoice();
+                loadExercise3SkaHaMultipleChoiceQuestion(currentExercise3SkaHaMultipleChoiceIndex);
+            } else if (mode === 'exercise4-game') { // New Latihan 4 (Permainan SKAHA)
+                modeExercise4GameButton.classList.add('active');
+                exercise4GameSection.classList.remove('hidden'); // Renamed section
+                resetExercise4Game();
+            }
+        }
+
+        // --- Fungsi Latihan 1 (Pilihan Jawapan) ---
+
+        function loadQuestion(index) {
+            const question = exerciseQuestions[index];
+            questionNumberSpan.textContent = index + 1;
+            totalQuestionsSpan.textContent = exerciseQuestions.length;
+            exerciseQuestionDisplay.textContent = `${question.subject} ${question.verb} ...`;
+            exerciseOptionsContainer.innerHTML = '';
+            exerciseFeedback.textContent = '';
+
+            question.options.forEach((option, i) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('exercise-options-button', 'px-5', 'py-3', 'rounded-lg', 'shadow-md', 'hover:bg-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-300');
+                button.addEventListener('click', () => selectAnswer(i, index));
+
+                if (userAnswers[index] !== null && userAnswers[index] === i) {
+                    button.classList.add('selected');
+                }
+                exerciseOptionsContainer.appendChild(button);
+            });
+
+            updateNavigationButtons();
+            highlightCorrectAnswerIfSelected(index);
+        }
+
+        function selectAnswer(selectedOptionIndex, questionIndex) {
+            userAnswers[questionIndex] = selectedOptionIndex;
+            const question = exerciseQuestions[questionIndex];
+            const isCorrect = (selectedOptionIndex === question.correctAnswerIndex);
+
+            Array.from(exerciseOptionsContainer.children).forEach(button => {
+                button.classList.remove('selected');
+                button.classList.remove('feedback-correct', 'feedback-incorrect');
+            });
+
+            const selectedButton = exerciseOptionsContainer.children[selectedOptionIndex];
+            selectedButton.classList.add('selected');
+
+            if (isCorrect) {
+                exerciseFeedback.textContent = "Betul!";
+                exerciseFeedback.classList.remove('feedback-incorrect');
+                exerciseFeedback.classList.add('feedback-correct');
+            } else {
+                exerciseFeedback.textContent = "Salah!";
+                exerciseFeedback.classList.remove('feedback-correct');
+                exerciseFeedback.classList.add('feedback-incorrect');
+            }
+
+            Array.from(exerciseOptionsContainer.children).forEach(button => button.disabled = true);
+
+            if (!isCorrect) {
+                exerciseOptionsContainer.children[question.correctAnswerIndex].classList.add('feedback-correct');
+            }
+        }
+
+        function highlightCorrectAnswerIfSelected(questionIndex) {
+            const question = exerciseQuestions[questionIndex];
+            if (userAnswers[questionIndex] !== null) {
+                const selectedOptionIndex = userAnswers[questionIndex];
+                const isCorrect = (selectedOptionIndex === question.correctAnswerIndex);
+
+                Array.from(exerciseOptionsContainer.children).forEach((button, i) => {
+                    button.disabled = true;
+                    if (i === selectedOptionIndex) {
+                        button.classList.add('selected');
+                    }
+                    if (i === question.correctAnswerIndex) {
+                        button.classList.add('feedback-correct');
+                    }
+                });
+
+                if (isCorrect) {
+                    exerciseFeedback.textContent = "Betul!";
+                    exerciseFeedback.classList.remove('feedback-incorrect');
+                    exerciseFeedback.classList.add('feedback-correct');
+                } else {
+                    exerciseFeedback.textContent = "Salah!";
+                    exerciseFeedback.classList.remove('feedback-correct');
+                    exerciseFeedback.classList.add('feedback-incorrect');
+                }
+            }
+        }
+
+
+        function updateNavigationButtons() {
+            prevQuestionButton.disabled = (currentQuestionIndex === 0);
+            nextQuestionButton.disabled = (currentQuestionIndex === exerciseQuestions.length - 1);
+
+            // For Latihan 2 (SKA+HA)
+            prevExercise2SkaHaButton.disabled = (currentExercise2SkaHaIndex === 0);
+            nextExercise2SkaHaButton.disabled = (currentExercise2SkaHaIndex === exercise2SkaHaQuestions.length - 1);
+
+            // For Latihan 3 (SKA+HA Pilihan Berganda)
+            prevExercise3SkaHaButton.disabled = (currentExercise3SkaHaMultipleChoiceIndex === 0);
+            nextExercise3SkaHaButton.disabled = (currentExercise3SkaHaMultipleChoiceIndex === exercise3SkaHaMultipleChoiceQuestions.length - 1);
+
+            // For Mod SKA+HA
+            prevSkaPlusHaButton.disabled = (currentSkaPlusHaIndex === 0);
+            nextSkaPlusHaButton.disabled = (currentSkaPlusHaIndex === skaPlusHaExamples.length - 1);
+            skaPlusHaQuestionNumberSpan.textContent = `${currentSkaPlusHaIndex + 1} dari ${skaPlusHaExamples.length}`;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < exerciseQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function resetExercise() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            exerciseFeedback.textContent = '';
+            loadQuestion(currentQuestionIndex);
+        }
+
+        // --- Fungsi Latihan 2 (SKA+HA) ---
+        function loadExercise2SkaHaQuestion(index) {
+            const question = exercise2SkaHaQuestions[index];
+            skaHaQuestionNumberSpan.textContent = index + 1;
+            skaHaTotalQuestionsSpan.textContent = exercise2SkaHaQuestions.length;
+            exercise2SkaHaQuestionDisplay.textContent = `${question.skaSentence} ...`;
+            exercise2SkaHaOptions.innerHTML = '';
+            exercise2SkaHaFeedback.innerHTML = '';
+
+            question.options.forEach((option, i) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('exercise2-option-button', 'px-5', 'py-3', 'rounded-lg', 'shadow-md', 'hover:bg-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-300');
+                button.addEventListener('click', () => selectExercise2SkaHaAnswer(i, index));
+
+                if (userExercise2SkaHaAnswers[index] !== null && userExercise2SkaHaAnswers[index] === i) {
+                    button.classList.add('selected');
+                }
+                exercise2SkaHaOptions.appendChild(button);
+            });
+
+            updateNavigationButtons();
+            highlightCorrectExercise2SkaHaAnswerIfSelected(index);
+        }
+
+        function selectExercise2SkaHaAnswer(selectedOptionIndex, questionIndex) {
+            userExercise2SkaHaAnswers[questionIndex] = selectedOptionIndex;
+            const question = exercise2SkaHaQuestions[questionIndex];
+            const isCorrect = (selectedOptionIndex === question.correctAnswerIndex);
+
+            Array.from(exercise2SkaHaOptions.children).forEach(button => {
+                button.classList.remove('selected');
+                button.classList.remove('feedback-correct', 'feedback-incorrect');
+            });
+
+            const selectedButton = exercise2SkaHaOptions.children[selectedOptionIndex];
+            selectedButton.classList.add('selected');
+
+            if (isCorrect) {
+                exercise2SkaHaFeedback.innerHTML = `Betul! Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                exercise2SkaHaFeedback.classList.remove('feedback-incorrect');
+                exercise2SkaHaFeedback.classList.add('feedback-correct');
+            } else {
+                exercise2SkaHaFeedback.innerHTML = `Salah! Jawapan yang betul ialah: <strong>${question.options[question.correctAnswerIndex]}</strong><br>Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                exercise2SkaHaFeedback.classList.remove('feedback-correct');
+                exercise2SkaHaFeedback.classList.add('feedback-incorrect');
+            }
+
+            Array.from(exercise2SkaHaOptions.children).forEach(button => button.disabled = true);
+
+            if (!isCorrect) {
+                exercise2SkaHaOptions.children[question.correctAnswerIndex].classList.add('feedback-correct');
+            }
+        }
+
+        function highlightCorrectExercise2SkaHaAnswerIfSelected(questionIndex) {
+            const question = exercise2SkaHaQuestions[questionIndex];
+            if (userExercise2SkaHaAnswers[questionIndex] !== null) {
+                const selectedOptionIndex = userExercise2SkaHaAnswers[questionIndex];
+                const isCorrect = (selectedOptionIndex === question.correctAnswerIndex);
+
+                Array.from(exercise2SkaHaOptions.children).forEach((button, i) => {
+                    button.disabled = true;
+                    if (i === selectedOptionIndex) {
+                        button.classList.add('selected');
+                    }
+                    if (i === question.correctAnswerIndex) {
+                        button.classList.add('feedback-correct');
+                    }
+                });
+
+                if (isCorrect) {
+                    exercise2SkaHaFeedback.innerHTML = `Betul! Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                    exercise2SkaHaFeedback.classList.remove('feedback-incorrect');
+                    exercise2SkaHaFeedback.classList.add('feedback-correct');
+                } else {
+                    exercise2SkaHaFeedback.innerHTML = `Salah! Jawapan yang betul ialah: <strong>${question.options[question.correctAnswerIndex]}</strong><br>Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                    exercise2SkaHaFeedback.classList.remove('feedback-correct');
+                    exercise2SkaHaFeedback.classList.add('feedback-incorrect');
+                }
+            }
+        }
+
+        function nextExercise2SkaHaQuestion() {
+            if (currentExercise2SkaHaIndex < exercise2SkaHaQuestions.length - 1) {
+                currentExercise2SkaHaIndex++;
+                loadExercise2SkaHaQuestion(currentExercise2SkaHaIndex);
+            }
+        }
+
+        function prevExercise2SkaHaQuestion() {
+            if (currentExercise2SkaHaIndex > 0) {
+                currentExercise2SkaHaIndex--;
+                loadExercise2SkaHaQuestion(currentExercise2SkaHaIndex);
+            }
+        }
+
+        function resetExercise2SkaHa() {
+            currentExercise2SkaHaIndex = 0;
+            userExercise2SkaHaAnswers.fill(null);
+            exercise2SkaHaFeedback.innerHTML = '';
+            loadExercise2SkaHaQuestion(currentExercise2SkaHaIndex);
+        }
+
+
+        // --- Fungsi Latihan 3 (SKA+HA Pilihan Berganda) ---
+        function loadExercise3SkaHaMultipleChoiceQuestion(index) {
+            const question = exercise3SkaHaMultipleChoiceQuestions[index];
+            exercise3SkaHaQuestionNumberSpan.textContent = index + 1;
+            exercise3SkaHaTotalQuestionsSpan.textContent = exercise3SkaHaMultipleChoiceQuestions.length;
+            exercise3SkaHaQuestionDisplay.textContent = `${question.skaSentence} ...`;
+            exercise3AOptions.innerHTML = '<span class="font-semibold text-gray-700 mr-2">Pilih A:</span>';
+            exercise3HaOptions.innerHTML = '<span class="font-semibold text-gray-700 mr-2">Pilih HA:</span>';
+            exercise3SkaHaFeedback.innerHTML = '';
+
+            // Render A options
+            question.aOptions.forEach((option, i) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('exercise3-option-button');
+                button.addEventListener('click', () => selectExercise3SkaHaMultipleChoiceA(i, index));
+                if (userExercise3SkaHaMultipleChoiceAnswers[index] && userExercise3SkaHaMultipleChoiceAnswers[index].selectedAIndex === i) {
+                    button.classList.add('selected');
+                }
+                exercise3AOptions.appendChild(button);
+            });
+
+            // Render HA options
+            question.haOptions.forEach((option, i) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('exercise3-option-button');
+                button.addEventListener('click', () => selectExercise3SkaHaMultipleChoiceHA(i, index));
+                if (userExercise3SkaHaMultipleChoiceAnswers[index] && userExercise3SkaHaMultipleChoiceAnswers[index].selectedHaIndex === i) {
+                    button.classList.add('selected');
+                }
+                exercise3HaOptions.appendChild(button);
+            });
+
+            updateNavigationButtons();
+            highlightCorrectExercise3SkaHaMultipleChoiceAnswerIfSelected(index);
+        }
+
+        function selectExercise3SkaHaMultipleChoiceA(selectedAIndex, questionIndex) {
+            if (!userExercise3SkaHaMultipleChoiceAnswers[questionIndex]) {
+                userExercise3SkaHaMultipleChoiceAnswers[questionIndex] = { selectedAIndex: null, selectedHaIndex: null };
+            }
+            userExercise3SkaHaMultipleChoiceAnswers[questionIndex].selectedAIndex = selectedAIndex;
+            
+            // Update UI for A options
+            Array.from(exercise3AOptions.children).forEach((button, i) => {
+                if (button.tagName === 'BUTTON') {
+                    button.classList.remove('selected');
+                    if (i === selectedAIndex) {
+                        button.classList.add('selected');
+                    }
+                }
+            });
+            checkExercise3SkaHaMultipleChoiceAnswer(questionIndex);
+        }
+
+        function selectExercise3SkaHaMultipleChoiceHA(selectedHaIndex, questionIndex) {
+            if (!userExercise3SkaHaMultipleChoiceAnswers[questionIndex]) {
+                userExercise3SkaHaMultipleChoiceAnswers[questionIndex] = { selectedAIndex: null, selectedHaIndex: null };
+            }
+            userExercise3SkaHaMultipleChoiceAnswers[questionIndex].selectedHaIndex = selectedHaIndex;
+
+            // Update UI for HA options
+            Array.from(exercise3HaOptions.children).forEach((button, i) => {
+                if (button.tagName === 'BUTTON') {
+                    button.classList.remove('selected');
+                    if (i === selectedHaIndex) {
+                        button.classList.add('selected');
+                    }
+                }
+            });
+            checkExercise3SkaHaMultipleChoiceAnswer(questionIndex);
+        }
+
+        function checkExercise3SkaHaMultipleChoiceAnswer(questionIndex) {
+            const question = exercise3SkaHaMultipleChoiceQuestions[questionIndex];
+            const userAnswer = userExercise3SkaHaMultipleChoiceAnswers[questionIndex];
+            const feedbackDiv = exercise3SkaHaFeedback;
+
+            if (!userAnswer || userAnswer.selectedAIndex === null || userAnswer.selectedHaIndex === null) {
+                feedbackDiv.textContent = 'Sila pilih kedua-dua bahagian A dan HA.';
+                feedbackDiv.classList.remove('feedback-correct', 'feedback-incorrect');
+                return;
+            }
+
+            const isACorrect = (userAnswer.selectedAIndex === question.correctAIndex);
+            const isHaCorrect = (userAnswer.selectedHaIndex === question.correctHaIndex);
+
+            Array.from(exercise3AOptions.children).forEach(button => {
+                if (button.tagName === 'BUTTON') {
+                    button.disabled = true;
+                    button.classList.remove('feedback-correct', 'feedback-incorrect');
+                }
+            });
+            Array.from(exercise3HaOptions.children).forEach(button => {
+                if (button.tagName === 'BUTTON') {
+                    button.disabled = true;
+                    button.classList.remove('feedback-correct', 'feedback-incorrect');
+                }
+            });
+
+            if (isACorrect && isHaCorrect) {
+                feedbackDiv.innerHTML = `Betul! Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                feedbackDiv.classList.remove('feedback-incorrect');
+                feedbackDiv.classList.add('feedback-correct');
+                exercise3AOptions.children[userAnswer.selectedAIndex + 1].classList.add('feedback-correct'); // +1 to account for title span
+                exercise3HaOptions.children[userAnswer.selectedHaIndex + 1].classList.add('feedback-correct'); // +1 to account for title span
+            } else {
+                feedbackDiv.innerHTML = `Salah! Jawapan yang betul ialah:<br>
+                                        A: <strong>${question.aOptions[question.correctAIndex]}</strong><br>
+                                        HA: <strong>${question.haOptions[question.correctHaIndex]}</strong><br>
+                                        Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                feedbackDiv.classList.remove('feedback-correct');
+                feedbackDiv.classList.add('feedback-incorrect');
+                
+                // Highlight user's incorrect choices
+                if (!isACorrect) {
+                    exercise3AOptions.children[userAnswer.selectedAIndex + 1].classList.add('feedback-incorrect');
+                }
+                if (!isHaCorrect) {
+                    exercise3HaOptions.children[userAnswer.selectedHaIndex + 1].classList.add('feedback-incorrect');
+                }
+                // Highlight correct choices
+                exercise3AOptions.children[question.correctAIndex + 1].classList.add('feedback-correct');
+                exercise3HaOptions.children[question.correctHaIndex + 1].classList.add('feedback-correct');
+            }
+        }
+
+        function highlightCorrectExercise3SkaHaMultipleChoiceAnswerIfSelected(questionIndex) {
+            const question = exercise3SkaHaMultipleChoiceQuestions[questionIndex];
+            const userAnswer = userExercise3SkaHaMultipleChoiceAnswers[questionIndex];
+            const feedbackDiv = exercise3SkaHaFeedback;
+
+            if (userAnswer && userAnswer.selectedAIndex !== null && userAnswer.selectedHaIndex !== null) {
+                const isACorrect = (userAnswer.selectedAIndex === question.correctAIndex);
+                const isHaCorrect = (userAnswer.selectedHaIndex === question.correctHaIndex);
+
+                Array.from(exercise3AOptions.children).forEach(button => {
+                    if (button.tagName === 'BUTTON') button.disabled = true;
+                });
+                Array.from(exercise3HaOptions.children).forEach(button => {
+                    if (button.tagName === 'BUTTON') button.disabled = true;
+                });
+
+                if (isACorrect && isHaCorrect) {
+                    feedbackDiv.innerHTML = `Betul! Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                    feedbackDiv.classList.remove('feedback-incorrect');
+                    feedbackDiv.classList.add('feedback-correct');
+                    exercise3AOptions.children[userAnswer.selectedAIndex + 1].classList.add('feedback-correct');
+                    exercise3HaOptions.children[userAnswer.selectedHaIndex + 1].classList.add('feedback-correct');
+                } else {
+                    feedbackDiv.innerHTML = `Salah! Jawapan yang betul ialah:<br>
+                                            A: <strong>${question.aOptions[question.correctAIndex]}</strong><br>
+                                            HA: <strong>${question.haOptions[question.correctHaIndex]}</strong><br>
+                                            Ayat lengkap: <strong>${question.fullSkaha}</strong>`;
+                    feedbackDiv.classList.remove('feedback-correct');
+                    feedbackDiv.classList.add('feedback-incorrect');
+                    
+                    if (!isACorrect) {
+                        exercise3AOptions.children[userAnswer.selectedAIndex + 1].classList.add('feedback-incorrect');
+                    }
+                    if (!isHaCorrect) {
+                        exercise3HaOptions.children[userAnswer.selectedHaIndex + 1].classList.add('feedback-incorrect');
+                    }
+                    exercise3AOptions.children[question.correctAIndex + 1].classList.add('feedback-correct');
+                    exercise3HaOptions.children[question.correctHaIndex + 1].classList.add('feedback-correct');
+                }
+            }
+        }
+
+        function nextExercise3SkaHaMultipleChoiceQuestion() {
+            if (currentExercise3SkaHaMultipleChoiceIndex < exercise3SkaHaMultipleChoiceQuestions.length - 1) {
+                currentExercise3SkaHaMultipleChoiceIndex++;
+                loadExercise3SkaHaMultipleChoiceQuestion(currentExercise3SkaHaMultipleChoiceIndex);
+            }
+        }
+
+        function prevExercise3SkaHaMultipleChoiceQuestion() {
+            if (currentExercise3SkaHaMultipleChoiceIndex > 0) {
+                currentExercise3SkaHaMultipleChoiceIndex--;
+                loadExercise3SkaHaMultipleChoiceQuestion(currentExercise3SkaHaMultipleChoiceIndex);
+            }
+        }
+
+        function resetExercise3SkaHaMultipleChoice() {
+            currentExercise3SkaHaMultipleChoiceIndex = 0;
+            userExercise3SkaHaMultipleChoiceAnswers.fill(null);
+            exercise3SkaHaFeedback.innerHTML = '';
+            loadExercise3SkaHaMultipleChoiceQuestion(currentExercise3SkaHaMultipleChoiceIndex);
+        }
+
+        // --- Fungsi Kata Hubung ---
+        function loadKataHubungList() {
+            kataHubungListContainer.innerHTML = '';
+            kataHubungData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('kata-hubung-item');
+                
+                const title = document.createElement('h3');
+                title.textContent = item.word;
+                itemDiv.appendChild(title);
+
+                const ul = document.createElement('ul');
+                item.examples.forEach(example => {
+                    const li = document.createElement('li');
+                    li.textContent = example;
+                    ul.appendChild(li);
+                });
+                itemDiv.appendChild(ul);
+                kataHubungListContainer.appendChild(itemDiv);
+            });
+        }
+
+        // --- Fungsi Latihan 4 (Permainan SKAHA) ---
+        function updateGameSentenceDisplay() {
+            const parts = [
+                currentExercise4GameSentence.S,
+                currentExercise4GameSentence.K,
+                currentExercise4GameSentence.A1,
+                currentExercise4GameSentence.H,
+                currentExercise4GameSentence.A2
+            ].filter(part => part !== "");
+
+            if (parts.length === 0) {
+                gameSentenceDisplay.textContent = "Bina ayat anda di sini...";
+                gameSentenceDisplay.classList.remove('text-gray-900');
+                gameSentenceDisplay.classList.add('text-blue-800');
+            } else {
+                gameSentenceDisplay.textContent = parts.join(" ") + ".";
+                gameSentenceDisplay.classList.remove('text-blue-800');
+                gameSentenceDisplay.classList.add('text-gray-900');
+            }
+            gameFeedback.textContent = ''; // Clear feedback on sentence change
+        }
+
+        function showGameWordChoices(category) {
+            gameActiveCategory = category;
+            gameCurrentCategorySpan.textContent = getCategoryMalayName(category);
+            gameWordButtonsContainer.innerHTML = '';
+
+            skahaWords[category].forEach(word => {
+                const button = document.createElement('button');
+                button.textContent = word;
+                button.classList.add('game-word-choice-button');
+                button.addEventListener('click', () => {
+                    currentExercise4GameSentence[category] = word;
+                    updateGameSentenceDisplay();
+                    gameWordChoicesContainer.classList.add('hidden');
+                });
+                gameWordButtonsContainer.appendChild(button);
+            });
+            gameWordChoicesContainer.classList.remove('hidden');
+        }
+
+        function resetExercise4Game() {
+            currentExercise4GameSentence.S = "";
+            currentExercise4GameSentence.K = "";
+            currentExercise4GameSentence.A1 = "";
+            currentExercise4GameSentence.H = "";
+            currentExercise4GameSentence.A2 = "";
+            updateGameSentenceDisplay();
+            gameWordChoicesContainer.classList.add('hidden');
+            gameFeedback.textContent = '';
+            gameFeedback.classList.remove('feedback-correct', 'feedback-incorrect');
+        }
+
+        function checkGameSentence() {
+            const sentenceParts = [
+                currentExercise4GameSentence.S,
+                currentExercise4GameSentence.K,
+                currentExercise4GameSentence.A1,
+                currentExercise4GameSentence.H,
+                currentExercise4GameSentence.A2
+            ];
+
+            // Basic validation: Check if all SKAHA parts are filled
+            if (sentenceParts.some(part => part === "")) {
+                gameFeedback.textContent = "Sila lengkapkan semua bahagian SKAHA untuk membina ayat!";
+                gameFeedback.classList.remove('feedback-correct');
+                gameFeedback.classList.add('feedback-incorrect');
+                return;
+            }
+
+            // More sophisticated validation could be added here (e.g., using an LLM to check grammatical correctness and meaning)
+            // For now, we'll give positive feedback if all parts are filled.
+            gameFeedback.textContent = "Ayat anda telah dibina! Bagus!";
+            gameFeedback.classList.remove('feedback-incorrect');
+            gameFeedback.classList.add('feedback-correct');
+        }
+
+
+        // --- Fungsi Mod SKA+HA ---
+        function loadSkaPlusHaExamples() {
+            const currentItem = skaPlusHaExamples[currentSkaPlusHaIndex];
+            skaExampleDisplay.innerHTML = `<strong>SKA:</strong> ${currentItem.ska}`;
+            skahaExampleDisplay.innerHTML = `<strong>SKAHA:</strong> ${currentItem.skaha}`;
+            updateNavigationButtons();
+        }
+
+        function nextSkaPlusHaExample() {
+            if (currentSkaPlusHaIndex < skaPlusHaExamples.length - 1) {
+                currentSkaPlusHaIndex++;
+                loadSkaPlusHaExamples();
+            }
+        }
+
+        function prevSkaPlusHaExample() {
+            if (currentSkaPlusHaIndex > 0) {
+                currentSkaPlusHaIndex--;
+                loadSkaPlusHaExamples();
+            }
+        }
+
+
+        // --- Event Listeners ---
+
+        skahaSections.forEach(section => {
+            section.addEventListener('click', () => {
+                const category = section.dataset.category;
+                showWordChoices(category);
+            });
+        });
+
+        resetButton.addEventListener('click', () => {
+            currentSentence.S = "";
+            currentSentence.K = "";
+            currentSentence.A1 = "";
+            currentSentence.H = "";
+            currentSentence.A2 = "";
+            updateSentenceDisplay();
+            wordChoicesContainer.classList.add('hidden');
+            skahaSections.forEach(section => section.classList.remove('active'));
+        });
+
+        modeSkaButton.addEventListener('click', () => setMode('SKA'));
+        modeHaButton.addEventListener('click', () => setMode('HA'));
+        modeSkaPlusHaButton.addEventListener('click', () => setMode('ska-plus-ha'));
+        modeSkahaButton.addEventListener('click', () => setMode('SKAHA'));
+        modeKataHubungButton.addEventListener('click', () => setMode('kata-hubung'));
+        modeExercise1Button.addEventListener('click', () => setMode('exercise1'));
+        modeExercise2SkaHaButton.addEventListener('click', () => setMode('exercise2-skaha'));
+        modeExercise3SkaHaMultipleChoiceButton.addEventListener('click', () => setMode('exercise3-skaha-multiple-choice')); // Event listener for new Latihan 3
+        modeExercise4GameButton.addEventListener('click', () => setMode('exercise4-game')); // Renamed event listener
+
+        prevQuestionButton.addEventListener('click', previousQuestion);
+        nextQuestionButton.addEventListener('click', nextQuestion);
+
+        // Event listeners for Latihan 2 (SKA+HA)
+        prevExercise2SkaHaButton.addEventListener('click', prevExercise2SkaHaQuestion);
+        nextExercise2SkaHaButton.addEventListener('click', nextExercise2SkaHaQuestion);
+
+        // Event listeners for Latihan 3 (SKA+HA Pilihan Berganda)
+        prevExercise3SkaHaButton.addEventListener('click', prevExercise3SkaHaMultipleChoiceQuestion);
+        nextExercise3SkaHaButton.addEventListener('click', nextExercise3SkaHaMultipleChoiceQuestion);
+
+        // Event listeners for Latihan 4 (Permainan SKAHA)
+        gameCategoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.dataset.gameCategory;
+                showGameWordChoices(category);
+            });
+        });
+        gameResetButton.addEventListener('click', resetExercise4Game);
+        gameCheckButton.addEventListener('click', checkGameSentence);
+
+
+        prevSkaPlusHaButton.addEventListener('click', prevSkaPlusHaExample);
+        nextSkaPlusHaButton.addEventListener('click', nextSkaPlusHaExample);
+
+
+        // --- Inisialisasi ---
+        setMode('exercise3-skaha-multiple-choice'); // Tetapkan mod lalai kepada Latihan 3 (SKA+HA Pilihan Berganda)
+        totalQuestionsSpan.textContent = exerciseQuestions.length;
+        skaHaTotalQuestionsSpan.textContent = exercise2SkaHaQuestions.length;
+        exercise3SkaHaTotalQuestionsSpan.textContent = exercise3SkaHaMultipleChoiceQuestions.length; // Updated total for new Latihan 3
+    </script>
+</body>
+</html>
+
